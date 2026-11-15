@@ -1,0 +1,52 @@
+{
+  "schema_version": 1,
+  "initial_capabilities": [
+    "network_unauthenticated"
+  ],
+  "critical_effects": [
+    "administrator_control"
+  ],
+  "max_depth": 4,
+  "findings": [
+    {
+      "id": "F-001",
+      "title": "Synthetic disclosure exposes a reset capability",
+      "preconditions": [
+        "network_unauthenticated"
+      ],
+      "effects": [
+        "read_reset_token"
+      ],
+      "context": {
+        "product": "synthetic-demo",
+        "deployment": "local-lab",
+        "tenant": "tenant-a",
+        "lifecycle": "current"
+      },
+      "evidence": [
+        "synthetic/source-a:10-20"
+      ],
+      "confidence": "high"
+    },
+    {
+      "id": "F-002",
+      "title": "Synthetic reset capability grants an administrator session",
+      "preconditions": [
+        "read_reset_token"
+      ],
+      "effects": [
+        "administrator_control"
+      ],
+      "context": {
+        "product": "synthetic-demo",
+        "deployment": "local-lab",
+        "tenant": "tenant-a",
+        "lifecycle": "current"
+      },
+      "evidence": [
+        "synthetic/source-b:30-45"
+      ],
+      "confidence": "medium"
+    }
+  ]
+}

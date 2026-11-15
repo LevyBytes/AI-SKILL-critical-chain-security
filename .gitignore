@@ -1,0 +1,17 @@
+# Generated Python and test artifacts.
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+scripts/tests/test-output/
+
+# Workspaces, captures, and secrets belong outside the skill package.
+captures/
+secrets/
+node_modules/
+
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/

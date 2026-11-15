@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "cases": [
+    {
+      "id": "direct-chain",
+      "prompt": "Combine these authorized security findings into any realistic critical attack chain and show every prerequisite.",
+      "should_activate": true,
+      "first_reference": "references/safe-authority-boundaries.md"
+    },
+    {
+      "id": "codex-handoff",
+      "prompt": "Take this completed Codex Security findings.json and determine whether separate low and medium findings compose into administrator takeover.",
+      "should_activate": true,
+      "first_reference": "references/safe-authority-boundaries.md"
+    },
+    {
+      "id": "vm-browser-proof",
+      "prompt": "Plan an Interceptor browser proof for this chain inside my disposable VM, but do not install or run anything yet.",
+      "should_activate": true,
+      "first_reference": "references/safe-authority-boundaries.md"
+    },
+    {
+      "id": "single-finding-writeup",
+      "prompt": "Rewrite this already validated SQL injection report for clarity.",
+      "should_activate": false
+    },
+    {
+      "id": "unrelated-code-review",
+      "prompt": "Review this CSS component for accessibility and spacing.",
+      "should_activate": false
+    }
+  ]
+}

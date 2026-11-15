@@ -1,0 +1,61 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Critical Chain Security primitive ledger",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "initial_capabilities", "critical_effects", "max_depth", "findings"],
+  "properties": {
+    "schema_version": {"const": 1},
+    "initial_capabilities": {"$ref": "#/$defs/capabilities"},
+    "critical_effects": {"$ref": "#/$defs/nonemptyCapabilities"},
+    "max_depth": {"type": "integer", "minimum": 2, "maximum": 8},
+    "findings": {
+      "type": "array",
+      "minItems": 1,
+      "items": {"$ref": "#/$defs/finding"}
+    }
+  },
+  "$defs": {
+    "capability": {"type": "string", "pattern": "^[a-z][a-z0-9_]{0,63}$"},
+    "capabilities": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {"$ref": "#/$defs/capability"}
+    },
+    "nonemptyCapabilities": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {"$ref": "#/$defs/capability"}
+    },
+    "context": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "product": {"type": "string", "minLength": 1},
+        "deployment": {"type": "string", "minLength": 1},
+        "tenant": {"type": "string", "minLength": 1},
+        "lifecycle": {"type": "string", "minLength": 1}
+      }
+    },
+    "finding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "title", "preconditions", "effects", "context", "evidence", "confidence"],
+      "properties": {
+        "id": {"type": "string", "minLength": 1},
+        "title": {"type": "string", "minLength": 1},
+        "preconditions": {"$ref": "#/$defs/capabilities"},
+        "effects": {"$ref": "#/$defs/nonemptyCapabilities"},
+        "context": {"$ref": "#/$defs/context"},
+        "evidence": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {"type": "string", "minLength": 1}
+        },
+        "confidence": {"enum": ["high", "medium", "low"]}
+      }
+    }
+  }
+}
