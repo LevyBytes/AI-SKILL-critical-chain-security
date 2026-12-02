@@ -16,6 +16,8 @@ from typing import Any
 CAPABILITY_RE = re.compile(r"^[a-z][a-z0-9_]{0,63}$")
 CONTEXT_KEYS = ("product", "deployment", "tenant", "lifecycle")
 CONFIDENCE_ORDER = {"low": 0, "medium": 1, "high": 2}
+CONFIGURATIONS = ("default", "common", "uncommon", "unknown")
+CRITICAL_CONFIGURATIONS = {"default", "common"}
 
 
 class InputError(ValueError):
@@ -51,31 +53,80 @@ def _context(value: Any, field: str) -> dict[str, str]:
     return result
 
 
-def _evidence(value: Any, field: str) -> list[str]:
-    if not isinstance(value, list) or not value or any(not isinstance(item, str) or not item.strip() for item in value):
-        raise InputError(f"{field} must be a nonempty array of nonempty strings")
+def _evidence(value: Any, field: str, *, nonempty: bool = True) -> list[str]:
+    if not isinstance(value, list) or any(not isinstance(item, str) or not item.strip() for item in value):
+        raise InputError(f"{field} must be an array of nonempty strings")
+    if nonempty and not value:
+        raise InputError(f"{field} must not be empty")
     return sorted(set(item.strip() for item in value))
+
+
+def _text(value: Any, field: str) -> str:
+    if not isinstance(value, str) or not value.strip():
+        raise InputError(f"{field} must be a nonempty string")
+    return value.strip()
+
+
+def _conditions(value: Any, initial: list[str]) -> list[dict[str, Any]]:
+    if not isinstance(value, list):
+        raise InputError("deployment_conditions must be an array")
+    conditions: list[dict[str, Any]] = []
+    providers: dict[str, str] = {}
+    keys = {"id", "component", "condition", "provides", "configuration", "evidence"}
+    for index, raw in enumerate(value):
+        field = f"deployment_conditions[{index}]"
+        if not isinstance(raw, dict):
+            raise InputError(f"{field} must be an object")
+        unknown = sorted(set(raw) - keys)
+        if unknown:
+            raise InputError(f"{field} contains unsupported keys: {', '.join(unknown)}")
+        missing = sorted(keys - set(raw))
+        if missing:
+            raise InputError(f"{field} is missing: {', '.join(missing)}")
+        condition_id = _text(raw["id"], f"{field}.id")
+        provides = _string_list(raw["provides"], f"{field}.provides", nonempty=True)
+        for capability in provides:
+            if capability in initial:
+                raise InputError(f"{field} provides {capability!r}, which is already an initial capability")
+            if capability in providers:
+                raise InputError(f"{capability!r} is provided by both {providers[capability]} and {condition_id}")
+            providers[capability] = condition_id
+        if raw["configuration"] not in CONFIGURATIONS:
+            raise InputError(f"{field}.configuration must be one of: {', '.join(CONFIGURATIONS)}")
+        conditions.append(
+            {
+                "id": condition_id,
+                "component": _text(raw["component"], f"{field}.component"),
+                "condition": _text(raw["condition"], f"{field}.condition"),
+                "provides": provides,
+                "configuration": raw["configuration"],
+                "evidence": _evidence(raw["evidence"], f"{field}.evidence", nonempty=False),
+            }
+        )
+    conditions.sort(key=lambda item: item["id"])
+    return conditions
 
 
 def validate_ledger(data: Any) -> dict[str, Any]:
     if not isinstance(data, dict):
         raise InputError("ledger root must be an object")
-    root_keys = {"schema_version", "initial_capabilities", "critical_effects", "max_depth", "findings"}
+    root_keys = {"initial_capabilities", "deployment_conditions", "critical_effects", "max_depth", "findings"}
     unknown_root = sorted(set(data) - root_keys)
     if unknown_root:
         raise InputError(f"ledger contains unsupported keys: {', '.join(unknown_root)}")
-    if data.get("schema_version") != 1:
-        raise InputError("schema_version must be 1")
     initial = _string_list(data.get("initial_capabilities"), "initial_capabilities")
     critical = _string_list(data.get("critical_effects"), "critical_effects", nonempty=True)
     max_depth = data.get("max_depth", 4)
-    if not isinstance(max_depth, int) or isinstance(max_depth, bool) or not 2 <= max_depth <= 8:
-        raise InputError("max_depth must be an integer from 2 through 8")
+    if not isinstance(max_depth, int) or isinstance(max_depth, bool) or not 1 <= max_depth <= 8:
+        raise InputError("max_depth must be an integer from 1 through 8")
+    conditions = _conditions(data.get("deployment_conditions", []), initial)
     raw_findings = data.get("findings")
     if not isinstance(raw_findings, list) or not raw_findings:
         raise InputError("findings must be a nonempty array")
     findings: list[dict[str, Any]] = []
-    seen_ids: set[str] = set()
+    seen_ids: set[str] = {item["id"] for item in conditions}
+    if len(seen_ids) != len(conditions):
+        raise InputError("deployment condition ids must be unique")
     for index, raw in enumerate(raw_findings):
         field = f"findings[{index}]"
         if not isinstance(raw, dict):
@@ -84,23 +135,17 @@ def validate_ledger(data: Any) -> dict[str, Any]:
         unknown_finding = sorted(set(raw) - finding_keys)
         if unknown_finding:
             raise InputError(f"{field} contains unsupported keys: {', '.join(unknown_finding)}")
-        finding_id = raw.get("id")
-        title = raw.get("title")
-        confidence = raw.get("confidence")
-        if not isinstance(finding_id, str) or not finding_id.strip():
-            raise InputError(f"{field}.id must be a nonempty string")
-        finding_id = finding_id.strip()
+        finding_id = _text(raw.get("id"), f"{field}.id")
         if finding_id in seen_ids:
-            raise InputError(f"duplicate finding id {finding_id!r}")
+            raise InputError(f"duplicate finding or condition id {finding_id!r}")
         seen_ids.add(finding_id)
-        if not isinstance(title, str) or not title.strip():
-            raise InputError(f"{field}.title must be a nonempty string")
+        confidence = raw.get("confidence")
         if confidence not in CONFIDENCE_ORDER:
             raise InputError(f"{field}.confidence must be high, medium, or low")
         findings.append(
             {
                 "id": finding_id,
-                "title": title.strip(),
+                "title": _text(raw.get("title"), f"{field}.title"),
                 "preconditions": _string_list(raw.get("preconditions"), f"{field}.preconditions"),
                 "effects": _string_list(raw.get("effects"), f"{field}.effects", nonempty=True),
                 "context": _context(raw.get("context", {}), f"{field}.context"),
@@ -110,8 +155,8 @@ def validate_ledger(data: Any) -> dict[str, Any]:
         )
     findings.sort(key=lambda item: item["id"])
     return {
-        "schema_version": 1,
         "initial_capabilities": initial,
+        "deployment_conditions": conditions,
         "critical_effects": critical,
         "max_depth": max_depth,
         "findings": findings,
@@ -137,22 +182,38 @@ def _confidence_floor(path: tuple[dict[str, Any], ...]) -> str:
     return min((item["confidence"] for item in path), key=CONFIDENCE_ORDER.__getitem__)
 
 
+def _condition_blocks(used: list[dict[str, Any]]) -> list[str]:
+    reasons = []
+    for condition in used:
+        if not condition["evidence"]:
+            reasons.append(f"{condition['id']} has no evidence")
+        if condition["configuration"] not in CRITICAL_CONFIGURATIONS:
+            reasons.append(f"{condition['id']} configuration is {condition['configuration']}; a critical candidate "
+                           "needs a documented default or a shown common configuration")
+    return reasons
+
+
 def compose(ledger: dict[str, Any], *, max_depth: int | None = None, min_length: int = 2) -> dict[str, Any]:
     depth = ledger["max_depth"] if max_depth is None else max_depth
-    if not 2 <= depth <= 8:
-        raise InputError("effective max depth must be from 2 through 8")
-    if not 2 <= min_length <= depth:
-        raise InputError("min_length must be from 2 through the effective max depth")
+    if not 1 <= depth <= 8:
+        raise InputError("effective max depth must be from 1 through 8")
+    if not 1 <= min_length <= depth:
+        raise InputError("min_length must be from 1 through the effective max depth")
     initial = frozenset(ledger["initial_capabilities"])
     critical = frozenset(ledger["critical_effects"])
-    queue = deque([(tuple(), initial, {})])
-    seen: set[tuple[Any, ...]] = {(tuple(), tuple(sorted(initial)), tuple())}
+    conditions = {item["id"]: item for item in ledger["deployment_conditions"]}
+    provider = {capability: item["id"] for item in conditions.values() for capability in item["provides"]}
+    queue = deque([(tuple(), initial, {}, frozenset())])
+    seen: set[tuple[Any, ...]] = set()
     raw_chains: list[dict[str, Any]] = []
     while queue:
-        path, capabilities, context = queue.popleft()
+        path, capabilities, context, used_conditions = queue.popleft()
         used = {item["id"] for item in path}
         for finding in ledger["findings"]:
-            if finding["id"] in used or not set(finding["preconditions"]).issubset(capabilities):
+            if finding["id"] in used:
+                continue
+            needed = set(finding["preconditions"]) - capabilities
+            if any(capability not in provider for capability in needed):
                 continue
             merged_context = merge_context(context, finding["context"])
             if merged_context is None:
@@ -162,8 +223,11 @@ def compose(ledger: dict[str, Any], *, max_depth: int | None = None, min_length:
                 continue
             new_path = path + (finding,)
             new_capabilities = capabilities | frozenset(finding["effects"])
+            new_conditions = used_conditions | {provider[capability] for capability in needed}
             critical_gained = gained & critical
             if len(new_path) >= min_length and critical_gained:
+                applied = [conditions[key] for key in sorted(new_conditions)]
+                blocks = _condition_blocks(applied)
                 raw_chains.append(
                     {
                         "finding_ids": [item["id"] for item in new_path],
@@ -171,6 +235,10 @@ def compose(ledger: dict[str, Any], *, max_depth: int | None = None, min_length:
                         "capabilities": sorted(new_capabilities),
                         "context": dict(sorted(merged_context.items())),
                         "confidence_floor": _confidence_floor(new_path),
+                        "status": "conditional" if applied else "unconditional",
+                        "deployment_conditions": [item["id"] for item in applied],
+                        "critical_candidate": not blocks,
+                        "blocked_reasons": blocks,
                         "steps": [dict(item) for item in new_path],
                     }
                 )
@@ -179,33 +247,46 @@ def compose(ledger: dict[str, Any], *, max_depth: int | None = None, min_length:
                     tuple(sorted(item["id"] for item in new_path)),
                     tuple(sorted(new_capabilities)),
                     tuple(sorted(merged_context.items())),
+                    tuple(sorted(new_conditions)),
                 )
                 if state_key not in seen:
                     seen.add(state_key)
-                    queue.append((new_path, new_capabilities, merged_context))
-    raw_chains.sort(key=lambda item: (len(item["finding_ids"]), item["finding_ids"], item["critical_effects"]))
+                    queue.append((new_path, new_capabilities, merged_context, new_conditions))
+    raw_chains.sort(key=lambda item: (len(item["finding_ids"]), item["finding_ids"], item["deployment_conditions"],
+                                      item["critical_effects"]))
     chains: list[dict[str, Any]] = []
     seen_chains: set[tuple[Any, ...]] = set()
     for item in raw_chains:
-        key = (tuple(item["finding_ids"]), tuple(item["critical_effects"]), tuple(item["context"].items()))
+        key = (tuple(item["finding_ids"]), tuple(item["critical_effects"]), tuple(item["context"].items()),
+               tuple(item["deployment_conditions"]))
         if key in seen_chains:
             continue
         seen_chains.add(key)
         item["chain_id"] = f"chain-{len(chains) + 1:03d}"
         chains.append(item)
-    blocked = []
+    blocked, conditional_start = [], []
     for finding in ledger["findings"]:
         unmet = sorted(set(finding["preconditions"]) - initial)
-        if unmet:
-            blocked.append({"id": finding["id"], "unmet_at_start": unmet})
+        missing = [capability for capability in unmet if capability not in provider]
+        if missing:
+            blocked.append({"id": finding["id"], "unmet_at_start": missing})
+        elif unmet:
+            conditional_start.append({"id": finding["id"], "deployment_conditions": sorted({provider[c] for c in unmet})})
     return {
-        "schema_version": 1,
         "candidate_count": len(chains),
+        "critical_candidate_count": sum(item["critical_candidate"] for item in chains),
         "effective_max_depth": depth,
         "effective_min_length": min_length,
         "chains": chains,
         "blocked_at_start": blocked,
-        "notice": "Generated chains are candidates requiring independent end-to-end validation.",
+        "conditional_at_start": conditional_start,
+        "deployment_conditions": [
+            {"id": item["id"], "configuration": item["configuration"], "evidenced": bool(item["evidence"])}
+            for item in ledger["deployment_conditions"]
+        ],
+        "notice": "Generated chains are candidates requiring independent end-to-end validation. A conditional chain "
+                  "depends on the listed deployment conditions and is never a critical candidate while a condition "
+                  "lacks evidence or is not a documented default or shown common configuration.",
     }
 
 

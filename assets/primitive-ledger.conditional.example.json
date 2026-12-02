@@ -1,0 +1,47 @@
+{
+  "initial_capabilities": [
+    "network_unauthenticated",
+    "knows_victim_email"
+  ],
+  "deployment_conditions": [
+    {
+      "id": "DC-1",
+      "component": "operator-configured identity provider",
+      "condition": "The provider lets an attacker-controlled account release the victim's email address with email_verified false.",
+      "provides": [
+        "provider_asserts_victim_email"
+      ],
+      "configuration": "unknown",
+      "evidence": []
+    }
+  ],
+  "critical_effects": [
+    "administrator_control"
+  ],
+  "max_depth": 2,
+  "findings": [
+    {
+      "id": "F-101",
+      "title": "Synthetic login links an external identity to a local account by unverified email",
+      "preconditions": [
+        "network_unauthenticated",
+        "knows_victim_email",
+        "provider_asserts_victim_email"
+      ],
+      "effects": [
+        "administrator_control"
+      ],
+      "context": {
+        "product": "synthetic-file-share",
+        "deployment": "oidc-login",
+        "tenant": "single",
+        "lifecycle": "current"
+      },
+      "evidence": [
+        "synthetic/auth/login.go:94-108",
+        "synthetic/auth/accounts.go:219-258"
+      ],
+      "confidence": "high"
+    }
+  ]
+}

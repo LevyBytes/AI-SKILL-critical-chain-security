@@ -4,56 +4,86 @@
     {
       "topic": "Safe authority boundaries",
       "file": "references/safe-authority-boundaries.md",
-      "summary": "Open when starting any task or establishing authorization, containment, host limits, or evidence claims.",
-      "keywords": ["authorization", "containment", "bare host", "scope", "evidence"]
+      "summary": "Open when starting any task or establishing authorization, OpenVMM guest containment, host limits, or evidence claims.",
+      "keywords": ["authorization", "containment", "OpenVMM guest", "host", "scope", "evidence"]
+    },
+    {
+      "topic": "Novelty check",
+      "file": "references/novelty-check.md",
+      "summary": "Open when checking advisories, issues, discussions, release notes, documentation and recent commits for prior reports and documented intent before lab work or submission.",
+      "keywords": ["novelty", "duplicate", "prior report", "design intent", "visibility", "novelty_check.py"]
     },
     {
       "topic": "Codex Security baseline",
       "file": "references/codex-security-baseline.md",
-      "summary": "Open when planning a source scan, Deep Scan, or artifact handoff into chain analysis.",
+      "summary": "Open when planning a source scan or Deep Scan inside the OpenVMM guest, or an artifact handoff into chain analysis.",
       "keywords": ["Codex Security", "Deep Scan", "findings.json", "scan baseline"]
     },
     {
       "topic": "Primitive ledger",
       "file": "references/primitive-ledger.md",
-      "summary": "Open when translating findings into attacker capabilities, preconditions, effects, contexts, confidence, and evidence.",
-      "keywords": ["primitive ledger", "capability", "precondition", "effect", "context"]
+      "summary": "Open when translating findings into attacker capabilities, deployment conditions, preconditions, effects, contexts, confidence, and evidence.",
+      "keywords": ["primitive ledger", "capability", "precondition", "deployment condition", "effect", "context"]
     },
     {
       "topic": "Critical-chain composition",
       "file": "references/chain-composition.md",
-      "summary": "Open when searching compatible findings for a new attacker path while rejecting invented links.",
-      "keywords": ["attack chain", "composition", "graph", "critical chain", "cross finding"]
+      "summary": "Open when searching compatible findings for single-step, multistep or conditional attacker paths while rejecting invented links.",
+      "keywords": ["attack chain", "composition", "graph", "critical chain", "min-length", "conditional chain"]
     },
     {
       "topic": "End-to-end chain validation",
       "file": "references/chain-validation.md",
-      "summary": "Open when deciding whether a composed path is reproducible, critical, and reportable.",
-      "keywords": ["validation", "critical severity", "CVSS 4.0", "closure table", "proof"]
+      "summary": "Open when deciding whether a single finding or composed path is reproducible, critical, and reportable.",
+      "keywords": ["validation", "critical severity", "closure table", "synthetic stand-in", "proof"]
     },
     {
-      "topic": "VM-only Interceptor adapter",
+      "topic": "Lab phases",
+      "file": "references/lab-phases.md",
+      "summary": "Open when ordering the OpenVMM guest lab's acquisition, pinning, scanning, inventory, tracing, range, proof, scoring and export with each phase's network state.",
+      "keywords": ["lab", "OpenVMM guest", "network closed", "pin", "phase"]
+    },
+    {
+      "topic": "Proof harness standard",
+      "file": "references/proof-harness-standard.md",
+      "summary": "Open when writing, running or reviewing a verifier's result block, exit codes, controls, assertions, redirects and hidden processes.",
+      "keywords": ["harness", "verifier", "RESULT=PASS", "positive control", "meta refresh", "proof_harness.py"]
+    },
+    {
+      "topic": "Stand-in components",
+      "file": "references/stand-in-components.md",
+      "summary": "Open when replacing an identity provider, webhook sender, gateway or other operator-chosen component with a loopback stand-in for a proof.",
+      "keywords": ["stand-in", "StandIn", "synthetic identity provider", "loopback", "deployment condition"]
+    },
+    {
+      "topic": "Affected version range",
+      "file": "references/affected-version-range.md",
+      "summary": "Open when bracketing which releases, branches and commits contain a root cause with code signatures.",
+      "keywords": ["affected versions", "version range", "regression", "backport", "range_check.py"]
+    },
+    {
+      "topic": "OpenVMM-only Interceptor adapter",
       "file": "references/interceptor-vm-adapter.md",
-      "summary": "Open when planning separately authorized dynamic browser evidence inside a disposable VM.",
-      "keywords": ["Interceptor", "browser", "VM", "network capture", "isolated profile"]
+      "summary": "Open when planning separately authorized dynamic browser evidence inside an OpenVMM guest.",
+      "keywords": ["Interceptor", "browser", "OpenVMM", "network capture", "isolated profile"]
+    },
+    {
+      "topic": "Reporting",
+      "file": "references/reporting/INDEX.md",
+      "summary": "Open when choosing among the scoring, severity card, private report and vendor follow-up topics.",
+      "keywords": ["reporting", "disclosure", "advisory"]
     },
     {
       "topic": "Script command reference",
       "file": "references/script-command-reference.md",
-      "summary": "Open when running the deterministic chain composer or interpreting its output and exit contract.",
-      "keywords": ["compose_chains.py", "command", "candidate chains", "exit code"]
+      "summary": "Open when running a bundled script or interpreting its output, network use, child processes and exit codes.",
+      "keywords": ["scripts", "command", "exit code", "tests", "compose_chains.py"]
     },
     {
       "topic": "Source provenance",
       "file": "references/source-provenance.md",
-      "summary": "Open when checking exact upstream revisions, reused concepts, modifications, exclusions, licensing, or affiliation boundaries.",
-      "keywords": ["OpenAI", "Codex Security", "Apache-2.0", "provenance", "Interceptor"]
-    },
-    {
-      "topic": "Reference Language Selection",
-      "file": "references/languages.md",
-      "summary": "Open when you need a language version of references other than English.",
-      "keywords": ["reference language", "translated references"]
+      "summary": "Open when checking upstream sources, reused concepts, modifications, exclusions, licensing, or affiliation boundaries.",
+      "keywords": ["OpenAI", "Codex Security", "Apache-2.0", "provenance", "Interceptor", "OpenVMM", "FIRST"]
     }
   ]
 }

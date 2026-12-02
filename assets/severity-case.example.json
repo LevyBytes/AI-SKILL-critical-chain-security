@@ -1,0 +1,34 @@
+{
+  "subject": "Synthetic login links an external identity to the administrator account by unverified email",
+  "selected": {
+    "vector": "CVSS:4.0/AV:N/AC:L/AT:P/PR:N/UI:N/VC:H/VI:H/VA:N/SC:N/SI:N/SA:N",
+    "rationale": {
+      "AV": "The login flow is reachable over the network in the synthetic lab.",
+      "AC": "No timing window or target-specific secret is needed once the condition holds.",
+      "AT": "Exploitation needs deployment condition DC-1: the provider releases the victim's email unverified.",
+      "PR": "The attacker holds no account in the product before the login.",
+      "UI": "No victim action takes part in the login.",
+      "VC": "The resulting session reads every file and user record the administrator can read.",
+      "VI": "The resulting session changes users, keys and configuration.",
+      "VA": "The proof caused no loss of service and destructive actions were not run.",
+      "SC": "No effect outside the product's security boundary was demonstrated.",
+      "SI": "No effect outside the product's security boundary was demonstrated.",
+      "SA": "No effect outside the product's security boundary was demonstrated."
+    }
+  },
+  "alternatives": [
+    {
+      "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:N/SC:N/SI:N/SA:N",
+      "changes": "AT:N instead of AT:P",
+      "reason_not_selected": "The attack depends on a provider condition outside the attacker's control."
+    },
+    {
+      "vector": "CVSS:4.0/AV:N/AC:L/AT:P/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N",
+      "changes": "VA:H instead of VA:N",
+      "reason_not_selected": "Administrator control could delete data, but no loss of service was demonstrated."
+    }
+  ],
+  "deployment_conditions": [
+    "DC-1"
+  ]
+}

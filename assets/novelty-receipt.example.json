@@ -1,0 +1,313 @@
+{
+  "subject": "Synthetic login links an external identity to the administrator account by unverified email",
+  "repository": "example/file-share",
+  "package": {
+    "ecosystem": "go",
+    "name": "example.test/file-share"
+  },
+  "terms": [
+    "email_verified",
+    "only done by email"
+  ],
+  "paths": [
+    "internal/auth/oidc.go"
+  ],
+  "created_utc": "2026-11-24T06:00:00Z",
+  "collection": {
+    "mode": "github",
+    "collected_utc": "2026-11-24T06:01:12Z"
+  },
+  "sources": [
+    {
+      "id": "repository",
+      "kind": "repository_profile",
+      "browse_url": "https://github.com/example/file-share",
+      "gh": [
+        "api",
+        "graphql",
+        "-f",
+        "query=query($owner:String!,$name:String!){repository(owner:$owner,name:$name){isSecurityPolicyEnabled securityPolicyUrl stargazerCount forkCount pushedAt isArchived}}",
+        "-f",
+        "owner=example",
+        "-f",
+        "name=file-share"
+      ],
+      "status": "ok",
+      "result": {
+        "isSecurityPolicyEnabled": true,
+        "securityPolicyUrl": "https://github.com/example/file-share/security/policy",
+        "stargazerCount": 2400,
+        "forkCount": 150,
+        "pushedAt": "2026-11-20T09:00:00Z",
+        "isArchived": false
+      },
+      "note": ""
+    },
+    {
+      "id": "private-reporting",
+      "kind": "private_vulnerability_reporting",
+      "browse_url": "https://github.com/example/file-share/security",
+      "gh": [
+        "api",
+        "--method",
+        "GET",
+        "-H",
+        "Accept: application/vnd.github+json",
+        "repos/example/file-share/private-vulnerability-reporting"
+      ],
+      "status": "ok",
+      "result": {
+        "enabled": true
+      },
+      "note": ""
+    },
+    {
+      "id": "advisories-repository",
+      "kind": "repository_advisories",
+      "browse_url": "https://github.com/example/file-share/security/advisories",
+      "gh": [
+        "api",
+        "--method",
+        "GET",
+        "-H",
+        "Accept: application/vnd.github+json",
+        "repos/example/file-share/security-advisories",
+        "-f",
+        "state=published",
+        "-f",
+        "per_page=100"
+      ],
+      "status": "ok",
+      "result": {
+        "count": 3,
+        "truncated": false,
+        "advisories": [],
+        "matching": []
+      },
+      "note": ""
+    },
+    {
+      "id": "releases",
+      "kind": "release_notes",
+      "browse_url": "https://github.com/example/file-share/releases",
+      "gh": [
+        "api",
+        "--method",
+        "GET",
+        "-H",
+        "Accept: application/vnd.github+json",
+        "repos/example/file-share/releases",
+        "-f",
+        "per_page=100"
+      ],
+      "status": "ok",
+      "result": {
+        "releases": 41,
+        "truncated": false,
+        "matches": [
+          {
+            "tag": "v2.0.0",
+            "url": "https://github.com/example/file-share/releases/tag/v2.0.0",
+            "term": "only done by email",
+            "excerpt": "Authentication is now only done by email and can be restricted by user groups"
+          }
+        ]
+      },
+      "note": ""
+    },
+    {
+      "id": "advisories-global",
+      "kind": "global_advisories",
+      "browse_url": "https://github.com/advisories?query=example.test%2Ffile-share",
+      "gh": [
+        "api",
+        "--method",
+        "GET",
+        "-H",
+        "Accept: application/vnd.github+json",
+        "advisories",
+        "-f",
+        "ecosystem=go",
+        "-f",
+        "affects=example.test/file-share",
+        "-f",
+        "per_page=100"
+      ],
+      "status": "ok",
+      "result": {
+        "count": 3,
+        "truncated": false,
+        "advisories": [],
+        "matching": []
+      },
+      "note": ""
+    },
+    {
+      "id": "issues:email_verified",
+      "kind": "issues_and_pull_requests",
+      "term": "email_verified",
+      "browse_url": "https://github.com/example/file-share/issues?q=%22email_verified%22",
+      "gh": [
+        "api",
+        "--method",
+        "GET",
+        "-H",
+        "Accept: application/vnd.github+json",
+        "search/issues",
+        "-f",
+        "q=repo:example/file-share \"email_verified\"",
+        "-f",
+        "per_page=10"
+      ],
+      "status": "ok",
+      "result": {
+        "total_count": 0,
+        "items": []
+      },
+      "note": ""
+    },
+    {
+      "id": "discussions:email_verified",
+      "kind": "discussions",
+      "term": "email_verified",
+      "browse_url": "https://github.com/example/file-share/discussions?discussions_q=%22email_verified%22",
+      "gh": [
+        "api",
+        "graphql",
+        "-f",
+        "query=query($q:String!){search(type:DISCUSSION,query:$q,first:10){discussionCount nodes{... on Discussion{number title url createdAt}}}}",
+        "-f",
+        "q=repo:example/file-share \"email_verified\""
+      ],
+      "status": "ok",
+      "result": {
+        "total_count": 0,
+        "items": []
+      },
+      "note": ""
+    },
+    {
+      "id": "issues:only done by email",
+      "kind": "issues_and_pull_requests",
+      "term": "only done by email",
+      "browse_url": "https://github.com/example/file-share/issues?q=%22only+done+by+email%22",
+      "gh": [
+        "api",
+        "--method",
+        "GET",
+        "-H",
+        "Accept: application/vnd.github+json",
+        "search/issues",
+        "-f",
+        "q=repo:example/file-share \"only done by email\"",
+        "-f",
+        "per_page=10"
+      ],
+      "status": "ok",
+      "result": {
+        "total_count": 1,
+        "items": [
+          {
+            "number": 812,
+            "title": "Login links accounts by email",
+            "url": "https://github.com/example/file-share/issues/812",
+            "state": "closed",
+            "type": "issue"
+          }
+        ]
+      },
+      "note": ""
+    },
+    {
+      "id": "discussions:only done by email",
+      "kind": "discussions",
+      "term": "only done by email",
+      "browse_url": "https://github.com/example/file-share/discussions?discussions_q=%22only+done+by+email%22",
+      "gh": [
+        "api",
+        "graphql",
+        "-f",
+        "query=query($q:String!){search(type:DISCUSSION,query:$q,first:10){discussionCount nodes{... on Discussion{number title url createdAt}}}}",
+        "-f",
+        "q=repo:example/file-share \"only done by email\""
+      ],
+      "status": "ok",
+      "result": {
+        "total_count": 0,
+        "items": []
+      },
+      "note": ""
+    },
+    {
+      "id": "commits:internal/auth/oidc.go",
+      "kind": "recent_commits",
+      "path": "internal/auth/oidc.go",
+      "browse_url": "https://github.com/example/file-share/commits/HEAD/internal/auth/oidc.go",
+      "gh": [
+        "api",
+        "--method",
+        "GET",
+        "-H",
+        "Accept: application/vnd.github+json",
+        "repos/example/file-share/commits",
+        "-f",
+        "path=internal/auth/oidc.go",
+        "-f",
+        "per_page=20"
+      ],
+      "status": "ok",
+      "result": {
+        "commits": [
+          {
+            "sha": "0123456789abcdef0123456789abcdef01234567",
+            "date": "2026-11-18T10:00:00Z",
+            "message": "Add option to require verified provider email",
+            "url": "https://github.com/example/file-share/commit/0123456789abcdef0123456789abcdef01234567"
+          }
+        ]
+      },
+      "note": ""
+    }
+  ],
+  "local_documents": {
+    "root_label": "v2.2.4 source export",
+    "matches": [
+      {
+        "file": "CHANGELOG.md",
+        "line": 88,
+        "term": "only done by email",
+        "text": "Authentication is now only done by email and can be restricted by user groups"
+      }
+    ]
+  },
+  "judgment": {
+    "design_intent": {
+      "verdict": "documented",
+      "citations": [
+        "https://github.com/example/file-share/releases/tag/v2.0.0",
+        "CHANGELOG.md:88"
+      ],
+      "threat_model_argument": ""
+    },
+    "novelty": {
+      "verdict": "related_public_report",
+      "related": [
+        "https://github.com/example/file-share/issues/812",
+        "https://github.com/example/file-share/commit/0123456789abcdef0123456789abcdef01234567"
+      ]
+    },
+    "visibility": {
+      "rating": "high",
+      "factors": [
+        "single-step flaw in the main login path",
+        "2,400 stars",
+        "a closed issue and a recent commit touch the same code"
+      ]
+    },
+    "decision": {
+      "action": "proceed_as_hardening",
+      "reason": "Email-only linking is documented design and a recent commit adds an opt-in check; report the upgrade default as a hardening request, not a critical vulnerability."
+    }
+  },
+  "limits": "Private reports, embargoed advisories and maintainers' inboxes cannot be searched; a receipt with no public match never rules out a private duplicate."
+}

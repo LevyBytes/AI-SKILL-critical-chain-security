@@ -1,4 +1,4 @@
-# VM-only Interceptor adapter
+# OpenVMM-only Interceptor adapter
 
 Interceptor is the preferred optional browser-evidence tool for this skill when source evidence cannot establish a browser-dependent transition.
 
@@ -6,17 +6,17 @@ This route documents a future adapter; it does not authorize installation, brows
 
 ## Hard boundary
 
-- Use only an owner-authorized disposable VM with an isolated browser profile created for the test.
-- Do not install Interceptor, its extension, daemon, CLI, MCP server, bridge, or browser integration on the ordinary host.
-- Do not expose host browser profiles, cookies, password stores, personal accounts, clipboard history, downloads, or unrelated traffic to the VM.
-- Do not bridge the VM to public targets unless the owner supplies explicit scope and authorization for the named system.
-- Keep the ordinary host and anti-cheat-protected applications outside the testing path.
+- Use only an owner-authorized [OpenVMM](source-provenance.md#openvmm) guest with an isolated browser profile created for the test.
+- Do not install Interceptor, its extension, daemon, CLI, MCP server, bridge, or browser integration on the host.
+- Do not expose host browser profiles, cookies, password stores, personal accounts, clipboard history, downloads, or unrelated traffic to the guest.
+- Do not bridge the guest to public targets unless the owner supplies explicit scope and authorization for the named system.
+- Keep the host and anti-cheat-protected applications outside the testing path.
 
 ## Before use
 
 1. Review the current official Interceptor repository, release signatures, permissions, installation behavior, and security policy.
-2. Pin the approved revision and record hashes for every installer or archive.
-3. Snapshot the lean VM before installation.
+2. Pin the approved revision and record hashes for every installer or archive, then copy them into the guest and check the hashes there.
+3. Snapshot the lean guest before installation, or start it from a fresh differencing disk over the read-only base image.
 4. Use synthetic accounts and data on a local or expressly authorized target.
 5. Define the exact browser action, traffic evidence, and stop condition needed to validate one transition.
 
@@ -28,6 +28,6 @@ Do not record unrelated traffic, secrets, complete session tokens, personal iden
 
 ## After use
 
-Export reviewed evidence to the authorized work directory, verify its manifest, shut down the VM, and revert or destroy the disposable snapshot according to the owner-approved retention decision. A clean VM run does not prove host safety or authorize broader testing.
+Export reviewed evidence to the authorized work directory, verify its manifest, shut down the guest, and revert or destroy the disposable snapshot or differencing disk according to the owner-approved retention decision. A clean guest run does not prove host safety or authorize broader testing.
 
-The pinned documentation baseline is Hacker Valley Media Interceptor commit `95c7e93485b2bdce88b3305f43bab909feab7ad8`; check [Source Provenance](source-provenance.md) before relying on it.
+The upstream source is listed in [Source Provenance](source-provenance.md#interceptor).

@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "topics": [
+    {
+      "topic": "Severity scoring",
+      "file": "severity-scoring.md",
+      "summary": "Open when choosing CVSS 4.0 metrics, recording alternative vectors or writing a reproducible severity receipt.",
+      "keywords": ["CVSS 4.0", "severity case", "FIRST calculator", "base selections", "calculate_severity.py"]
+    },
+    {
+      "topic": "Severity card",
+      "file": "severity-card.md",
+      "summary": "Open when rendering a shareable CVSS severity image with alt text for an advisory, report or write-up.",
+      "keywords": ["severity card", "CVSS image", "social image", "render_cvss_card.py"]
+    },
+    {
+      "topic": "Private report",
+      "file": "private-report.md",
+      "summary": "Open when drafting a private vulnerability report with commit-pinned root-cause links, a versions table and a final review gate.",
+      "keywords": ["private vulnerability report", "GitHub private vulnerability reporting", "report template", "permalinks", "source_permalinks.py"]
+    },
+    {
+      "topic": "Vendor response",
+      "file": "vendor-response.md",
+      "summary": "Open when a vendor accepts, fixes, disputes, closes or ignores a report, or before any public disclosure about it.",
+      "keywords": ["vendor response", "intended behavior", "duplicate", "operator advice", "post-evaluation"]
+    },
+    {
+      "topic": "Research disclosure",
+      "file": "research-disclosure.md",
+      "summary": "Open when publishing the public record of a finished disclosure, after a fix, an agreed date or a final vendor decision.",
+      "keywords": ["research disclosure", "RESEARCH_DISCLOSURE.md", "public write-up", "advisory", "timeline"]
+    }
+  ]
+}

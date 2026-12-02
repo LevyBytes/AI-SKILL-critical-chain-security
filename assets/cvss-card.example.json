@@ -1,0 +1,25 @@
+{
+  "assessment": "reporter",
+  "title": "Synthetic File Share Account Linking",
+  "subtitle": "Unverified email to existing administrator session · 2.0.0 to 2.2.4 · CWE-287",
+  "left_title": "transition-verifier",
+  "left_rows": [
+    {"key": "SCOPE", "value": "loopback, synthetic"},
+    {"key": "NET", "value": "closed", "tone": "good"},
+    {"key": "TARGET", "value": "file-share 2.2.4"},
+    {"key": "IDP", "value": "email_verified=false", "tone": "bad"},
+    {"key": "CTRL", "value": "legit admin PASS", "tone": "good"},
+    {"key": "CTRL", "value": "stranger refused PASS", "tone": "good"},
+    {"key": "GET", "value": "/admin 200"},
+    {"key": "ASSERT", "value": "linked to admin TRUE", "tone": "good"},
+    {"key": "RESULT", "value": "PASS", "tone": "good"}
+  ],
+  "facts": [
+    {"key": "weakness", "value": "CWE-287"},
+    {"key": "affected", "value": "2.0.0 to 2.2.4"},
+    {"key": "proof", "value": "runtime PASS", "tone": "good"},
+    {"key": "condition", "value": "provider DC-1", "tone": "warn"},
+    {"key": "calculator", "value": "FIRST c5b0d40"},
+    {"key": "vendor", "value": "not yet replied", "tone": "muted"}
+  ]
+}

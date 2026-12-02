@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>${page_title}</title>
+  <!-- 1280 x 480 severity card. Filled by scripts/render_cvss_card.py; screenshot headless at 1280 x 480. -->
+  <style>
+    :root {
+      --page: #0b1120; --panel: #172554; --panel-line: #60a5fa; --text: #eff6ff; --soft: #bfdbfe;
+      --chip-bg: #0f172a; --chip-line: #22d3ee; --chip-fg: #67e8f9; --group: #bae6fd;
+      --hot-bg: rgba(239, 68, 68, .14); --hot-line: #ef4444; --hot-fg: #fca5a5;
+      --cond-bg: #1e293b; --cond-line: #f59e0b; --cond-fg: #fcd34d;
+      --none-line: #334155; --muted: #94a3b8; --good: #4ade80; --bad: #f87171; --warn: #fcd34d;
+      --sev: ${severity_color};
+      --sans: "Segoe UI", system-ui, Roboto, "Helvetica Neue", Arial, sans-serif;
+      --mono: "Cascadia Mono", Consolas, "SFMono-Regular", Menlo, monospace;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; width: 1280px; height: 480px; overflow: hidden; }
+    body { position: relative; background: var(--page); color: var(--text); font-family: var(--sans); }
+    .win { position: absolute; top: 24px; width: 216px; height: 432px; background: #0d1424; border: 1px solid #1e293b; border-radius: 8px; overflow: hidden; }
+    .win .bar { height: 26px; display: flex; align-items: center; padding: 0 10px; background: #111a2e; border-bottom: 1px solid #1e293b; font: 11px var(--mono); color: var(--muted); }
+    .win.left { left: 12px; } .win.right { left: 1052px; }
+    .rows { padding: 10px; font: 10.5px/1.75 var(--mono); }
+    .rows div { display: flex; gap: 8px; white-space: nowrap; overflow: hidden; }
+    .rows .k { color: #fbbf24; min-width: 48px; } .rows .v { color: #cbd5e1; overflow: hidden; text-overflow: ellipsis; }
+    .good { color: var(--good) !important; } .bad { color: var(--bad) !important; } .warn { color: var(--warn) !important; } .muted { color: var(--muted) !important; }
+    .sev { padding: 12px 14px; font-family: var(--mono); }
+    .sev .lbl { font-size: 10.5px; color: var(--muted); letter-spacing: .08em; }
+    .sev .score { display: flex; align-items: center; gap: 10px; margin: 6px 0 12px; }
+    .sev .num { font: 700 52px/1 var(--sans); color: var(--sev); }
+    .badge { font: 700 11px var(--mono); letter-spacing: .06em; color: #fff; background: var(--sev); padding: 4px 9px; border-radius: 999px; }
+    .scale { height: 10px; border-radius: 5px; overflow: hidden; display: flex; }
+    .scale span { height: 100%; }
+    .marker { position: relative; height: 12px; }
+    .marker b { position: absolute; left: calc(${marker_percent}% - 6px); top: 0; width: 0; height: 0; border-left: 6px solid transparent; border-right: 6px solid transparent; border-bottom: 9px solid #fff; }
+    .ticks { position: relative; height: 12px; font-size: 9px; color: var(--muted); }
+    .ticks span { position: absolute; transform: translateX(-50%); }
+    .ticks span:first-child { transform: none; } .ticks span:last-child { transform: translateX(-100%); }
+    .facts { margin-top: 14px; font-size: 10.5px; line-height: 1.9; }
+    .facts div { display: flex; justify-content: space-between; gap: 8px; white-space: nowrap; }
+    .facts .key { color: var(--muted); } .facts .val { color: #e2e8f0; overflow: hidden; text-overflow: ellipsis; }
+    .panel { position: absolute; left: 240px; top: 24px; width: 800px; height: 432px; border: 2px solid var(--panel-line); border-radius: 24px; background: var(--panel); box-shadow: 0 0 0 8px rgba(96, 165, 250, .08); }
+    .text { position: absolute; left: 256px; top: 24px; width: 768px; height: 432px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; }
+    .eyebrow { font-family: var(--mono); font-size: 14px; letter-spacing: .2em; color: var(--chip-fg); padding: 5px 12px; border: 2px solid var(--chip-line); border-radius: 8px; background: var(--chip-bg); }
+    h1 { margin: 0; font-size: ${title_size}px; line-height: 1.05; font-weight: 700; letter-spacing: -.01em; white-space: nowrap; }
+    .sub { font-size: 16px; color: var(--soft); margin-top: -4px; white-space: nowrap; }
+    .grid { display: grid; grid-template-columns: 150px repeat(5, 106px); gap: 8px; margin-top: 4px; align-items: center; }
+    .grp { font: 12px var(--mono); color: var(--group); text-align: right; padding-right: 6px; letter-spacing: .04em; }
+    .chip { height: 46px; border-radius: 10px; border: 1px solid; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.15; }
+    .chip small { font: 10.5px var(--mono); opacity: .85; } .chip b { font-size: 14px; font-weight: 600; }
+    .hot { background: var(--hot-bg); border-color: var(--hot-line); color: var(--hot-fg); }
+    .cond { background: var(--cond-bg); border-color: var(--cond-line); color: var(--cond-fg); }
+    .none { background: var(--chip-bg); border-color: var(--none-line); color: var(--muted); }
+    .blank { visibility: hidden; }
+    .vector { font: 12.5px var(--mono); color: var(--chip-fg); background: var(--chip-bg); border: 1px solid #1e3a5f; border-radius: 8px; padding: 6px 12px; margin-top: 2px; }
+    .legend { display: flex; gap: 16px; font: 11px var(--mono); color: var(--muted); }
+    .legend span::before { content: ""; display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; border: 1px solid; }
+    .legend .l1::before { background: rgba(239, 68, 68, .3); border-color: var(--hot-line); }
+    .legend .l2::before { background: var(--cond-bg); border-color: var(--cond-line); }
+    .legend .l3::before { background: var(--chip-bg); border-color: var(--none-line); }
+  </style>
+</head>
+<body>
+  <div class="win left">
+    <div class="bar">${left_title}</div>
+    <div class="rows">${left_rows}</div>
+  </div>
+  <div class="panel"></div>
+  <div class="text">
+    <div class="eyebrow">${eyebrow}</div>
+    <h1>${title}</h1>
+    <div class="sub">${subtitle}</div>
+    <div class="grid">${metric_grid}</div>
+    <div class="vector">${vector}</div>
+    <div class="legend"><span class="l1">favors attacker</span><span class="l2">limits attacker or partial impact</span><span class="l3">no impact</span></div>
+  </div>
+  <div class="win right">
+    <div class="bar">severity</div>
+    <div class="sev">
+      <div class="lbl">${score_label}</div>
+      <div class="score"><span class="num">${score}</span><span class="badge">${severity}</span></div>
+      <div class="scale"><span style="width:1%;background:#475569"></span><span style="width:38%;background:#22c55e"></span><span style="width:30%;background:#eab308"></span><span style="width:20%;background:#f97316"></span><span style="width:11%;background:#ef4444"></span></div>
+      <div class="marker"><b></b></div>
+      <div class="ticks"><span style="left:0">0</span><span style="left:40%">4</span><span style="left:70%">7</span><span style="left:90%">9</span><span style="left:100%">10</span></div>
+      <div class="facts">${facts}</div>
+    </div>
+  </div>
+</body>
+</html>

@@ -1,0 +1,29 @@
+{
+  "subject": "Synthetic login links an external identity to a local account by unverified email",
+  "signatures": [
+    {
+      "id": "S-1",
+      "description": "The login callback resolves the local account from the email claim alone.",
+      "files": [
+        "internal/auth/*.go"
+      ],
+      "vulnerable": [
+        "findOrCreateAccount\\(claims\\.Email\\)"
+      ],
+      "fixed": [
+        "claims\\.EmailVerified",
+        "findAccountBySubject\\("
+      ]
+    },
+    {
+      "id": "S-2",
+      "description": "Setup stores the administrator's email as the account name.",
+      "files": [
+        "internal/setup/**/*.go"
+      ],
+      "vulnerable": [
+        "Username:\\s*adminEmail"
+      ]
+    }
+  ]
+}

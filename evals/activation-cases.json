@@ -1,5 +1,4 @@
 {
-  "schema_version": 1,
   "cases": [
     {
       "id": "direct-chain",
@@ -15,13 +14,48 @@
     },
     {
       "id": "vm-browser-proof",
-      "prompt": "Plan an Interceptor browser proof for this chain inside my disposable VM, but do not install or run anything yet.",
+      "prompt": "Plan an Interceptor browser proof for this chain inside my OpenVMM guest, but do not install or run anything yet.",
+      "should_activate": true,
+      "first_reference": "references/safe-authority-boundaries.md"
+    },
+    {
+      "id": "novelty-check",
+      "prompt": "Before I spin up a lab, check whether this account-linking behavior in an open-source project I'm authorized to test was already reported or is documented as intended.",
+      "should_activate": true,
+      "first_reference": "references/safe-authority-boundaries.md"
+    },
+    {
+      "id": "proof-harness",
+      "prompt": "Write a verifier for this authorized local lab that proves the login transition and prints a deterministic result block.",
+      "should_activate": true,
+      "first_reference": "references/safe-authority-boundaries.md"
+    },
+    {
+      "id": "vendor-reply",
+      "prompt": "The maintainer closed my private security report as intended behaviour and shipped an opt-in fix; help me decide the next step and write operator advice.",
+      "should_activate": true,
+      "first_reference": "references/safe-authority-boundaries.md"
+    },
+    {
+      "id": "target-screen",
+      "prompt": "Compare these three open-source projects in my authorized bug bounty scope and help me pick which one to audit first for chained vulnerabilities.",
+      "should_activate": true,
+      "first_reference": "references/safe-authority-boundaries.md"
+    },
+    {
+      "id": "research-disclosure",
+      "prompt": "The vendor released the fix for my coordinated-disclosure report; draft the public research disclosure with the timeline and operator advice.",
       "should_activate": true,
       "first_reference": "references/safe-authority-boundaries.md"
     },
     {
       "id": "single-finding-writeup",
       "prompt": "Rewrite this already validated SQL injection report for clarity.",
+      "should_activate": false
+    },
+    {
+      "id": "generic-cvss-explainer",
+      "prompt": "Explain how CVSS Base metrics work for a security course.",
       "should_activate": false
     },
     {
